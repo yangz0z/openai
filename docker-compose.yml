@@ -1,0 +1,43 @@
+version: '3.7'
+
+services:
+  flow-gpt:
+    build:
+      context: .
+      dockerfile: ./nodejs/flow-openai/Dockerfile
+      args:
+        - HOST_UID=${HOST_UID}
+        - HOST_GID=${HOST_GID}
+    image: flow-gpt-image
+    container_name: flow-gpt
+    hostname: flow.localdomain
+    user: "${HOST_UID}:${HOST_GID}"
+    privileged: true
+    restart: always
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    networks:
+      flow-network:
+        ipv4_address: 10.201.80.1
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - type: bind
+        source: ./nodejs/flow-openai
+        target: /src
+      - type: bind
+        source: ./logs/nodejs/flow-openai
+        target: /logs
+      - type: bind
+        source: ./mount
+        target: /mount
+    ports:
+      - "5821:5821"
+    environment:
+      TZ: "Asia/Seoul"
+    working_dir: /src
+    command: npm run start
